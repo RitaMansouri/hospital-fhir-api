@@ -13,20 +13,62 @@ from app import anonymize, ingest, models
 from app.database import create_tables, get_connection, insert_row, read_one, read_rows
 from app.security import Role, User, check_can_read_record, check_role, get_current_user
 
+# Text shown at the top of the /docs page. It is written in Markdown: **bold**, | table |
 DESCRIPTION = """
-Gives each hospital user access to the data they need, and nothing more.
+Each hospital user gets the data they need, and nothing more.
 
-**How to test:** open an endpoint, click *Try it out*, choose a role in `x-role`
-and type any name in `x-user-id`. For the role `patient`, `x-user-id` must be the patient's own id.
+### Who can do what?
 
-**Error codes:** 401 = who are you? · 403 = access denied for your role · 404 = not found ·
-409 = already exists · 422 = the data sent is not valid
+| Role | Can do | Cannot do |
+| --- | --- | --- |
+| `clinician` | Read every record, add comments | Change or delete clinical data |
+| `patient` | Read their own record | See another patient, add anything |
+| `data_manager` | Read records, register patients, load files, check data quality | Overwrite clinical data |
+| `data_analyst` | Read anonymized data | See who the patients are |
 
-Clinical data can never be modified or deleted. To correct something, add a comment.
+### How to test
+
+1. Open an endpoint below and choose a role in `x-role`.
+2. Type any name in `x-user-id`. For the role `patient`, use the patient's own id.
+3. Click **Execute** and look at the code in the response.
+
+### Error codes
+
+| Code | Meaning |
+| --- | --- |
+| 401 | The role or the user id is missing |
+| 403 | Access denied for this role |
+| 404 | This record does not exist |
+| 409 | This patient is already registered |
+| 422 | The data sent is not valid |
+
+**Clinical data can never be modified or deleted.** To correct something, add a comment.
 """
 
+# The groups of endpoints, in the order of the page
+GROUPS = [
+    {"name": "Patient records", "description": "Read patients, visits, diagnoses (SNOMED CT) and measurements (LOINC)"},
+    {"name": "Comments", "description": "Add information to a record without changing it"},
+    {"name": "Data management", "description": "Register patients, load the FHIR files and check data quality"},
+    {"name": "Anonymized data", "description": "Data for dashboards, without names, ids or exact dates"},
+]
+
+# Display settings of the page
+PAGE_SETTINGS = {
+    "tryItOutEnabled": True,            # the fields are ready to fill, without clicking "Try it out"
+    "defaultModelsExpandDepth": -1,     # hide the technical list of models at the bottom
+    "displayRequestDuration": True,     # show how long each request takes
+}
+
 create_tables()
-app = FastAPI(title="Hospital data API", description=DESCRIPTION, version="1.0.0")
+app = FastAPI(
+    title="Hospital data API",
+    summary="From FHIR files to safe access for each role",
+    description=DESCRIPTION,
+    version="1.0.0",
+    openapi_tags=GROUPS,
+    swagger_ui_parameters=PAGE_SETTINGS,
+)
 
 # Shortcuts: what FastAPI prepares for us before running an endpoint
 CurrentUser = Annotated[User, Depends(get_current_user)]
