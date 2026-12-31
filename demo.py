@@ -25,7 +25,7 @@ second_id = patients[1]["id"]
 call("a patient reads their own record", "GET", f"/patients/{first_id}", "patient", first_id)
 call("a patient tries to read someone else's record", "GET", f"/patients/{second_id}", "patient", first_id)
 call("a data manager tries to add a comment", "POST", f"/patients/{first_id}/comments",
-     "data_manager", "kenza", {"text": "Hello"})
+     "data_manager", "rita", {"text": "Hello"})
 call("a clinician tries to delete a patient", "DELETE", f"/patients/{first_id}", "clinician", "dr_martin")
 
 anonymous = call("an analyst lists the anonymized patients", "GET", "/anonymized/patients", "data_analyst", "analyst1")
