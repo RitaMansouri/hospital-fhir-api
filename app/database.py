@@ -1,4 +1,4 @@
-"""Opens the database with SQLAlchemy, as in the class tutorial, and creates the tables."""
+"""Opens the database with SQLAlchemy and creates the tables."""
 
 from pathlib import Path
 

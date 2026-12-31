@@ -1,14 +1,14 @@
 """Prepares data for the data analyst, who must not be able to recognise anyone.
 
-Techniques used (the first two were seen in class):
+Techniques used:
     1. Pseudonymization: the patient id is replaced by a code.
     2. Bucketization: birth dates become age groups, and measurement dates become months.
     3. Suppression: names, city, text answers and real ids are never sent.
        A group of fewer than 5 similar people is hidden too (k-anonymity).
     4. Rounding: a very precise value works like a fingerprint.
 
-Winsorization, swapping and noise were also seen in class. They are not used here, because
-they change or hide unusual values, and the analyst needs those values to detect anomalies.
+Winsorization, swapping and noise are not used: they change or hide unusual values,
+and the analyst needs those values to detect anomalies.
 """
 
 import hashlib

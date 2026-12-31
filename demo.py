@@ -1,4 +1,4 @@
-"""Shows the access rules from the outside, with the requests package used in class.
+"""Shows the access rules from the outside, with the requests package.
 
 Start the API first (uvicorn app.main:app), then in a second terminal:  python demo.py
 """
